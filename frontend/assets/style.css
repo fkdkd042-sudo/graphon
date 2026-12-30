@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui;background:#17212b;color:#e6edf3}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#1e2a35}
+.topbar h1{margin:0;font-size:20px}
+.actions{display:flex;gap:8px}
+.btn{background:#2b5278;border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn.ghost{background:transparent;border:1px solid #3a4a5a}
+.search{margin:12px 16px;padding:10px 14px;width:calc(100% - 32px);background:#24303c;border:none;border-radius:20px;color:#e6edf3}
+.chat-list{list-style:none;padding:0;margin:0}
+.chat-item{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;border-bottom:1px solid #24303c}
+.chat-item:hover{background:#1e2a35}
+.chat-item .meta{flex:1;min-width:0}
+.chat-item .name{font-weight:600}
+.chat-item .preview{color:#8b98a5;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex-shrink:0;font-size:18px}
+.messages{padding:12px 16px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;height:calc(100vh - 180px)}
+.msg{padding:8px 12px;border-radius:12px;max-width:70%;word-break:break-word}
+.msg.me{background:#2b5278;align-self:flex-end}
+.msg.other{background:#24303c;align-self:flex-start}
+.input-row{display:flex;gap:8px;padding:12px 16px;background:#1e2a35}
+.input-row input{flex:1;padding:10px 14px;border-radius:20px;border:none;background:#24303c;color:#e6edf3}
+.terms{max-width:480px;margin:60px auto;padding:24px;background:#1e2a35;border-radius:16px}
+.terms h2{margin-top:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal.hidden{display:none}
+.modal-card{background:#1e2a35;padding:24px;border-radius:16px;width:min(400px,92vw)}
+.modal-card h2{margin-top:0}
+.modal-card label{display:block;margin:12px 0 6px;color:#8b98a5;font-size:13px}
+.modal-card input[type="text"],.modal-card input[type="file"]{width:100%;padding:10px;border-radius:8px;border:1px solid #2b3a4a;background:#17212b;color:#e6edf3;font-family:inherit}
+.modal-card button{margin-top:12px;width:100%}
+#avatar-preview{display:flex;justify-content:center;margin:16px 0}
+.msg-row{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+.msg-row.me{justify-content:flex-end}
+.msg-row.other{justify-content:flex-start}
+.msg-row.me .msg{background:#2b5278}
+.msg-row.other .msg{background:#24303c}

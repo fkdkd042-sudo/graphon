@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>GrapHon — чаты</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/config.js"></script>
+</head>
+<body>
+<div class="topbar">
+<div style="display:flex;align-items:center;gap:12px">
+  <div id="me-avatar"></div>
+  <div><h1>GrapHon</h1><div id="me-u" style="color:#8b98a5;font-size:13px">@…</div></div>
+</div>
+<div class="actions">
+<button class="btn ghost" id="btn-search-user" title="Найти пользователя">🔍</button>
+<button class="btn ghost" id="btn-edit-profile">✏️ Профиль</button>
+<a class="btn ghost" href="/settings.html">⚙️</a>
+</div></div>
+<input class="search" id="search" placeholder="🔍 Поиск чатов">
+<ul class="chat-list" id="list"></ul>
+<div id="view" style="display:none">
+<div class="topbar">
+<button class="btn ghost" id="back">←</button><h1 id="title"></h1></div>
+<div class="messages" id="msgs"></div>
+<div class="input-row">
+<input id="input" placeholder="Сообщение...">
+<button class="btn" id="send">Отправить</button>
+</div></div>
+
+<div id="profile-modal" class="modal hidden">
+  <div class="modal-card">
+    <h2>Редактировать профиль</h2>
+    <div id="avatar-preview"></div>
+    <label>Аватарка</label>
+    <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/gif,image/webp">
+    <label>Отображаемое имя</label>
+    <input type="text" id="display-name-input" maxlength="64" placeholder="Как вас зовут?">
+    <button id="btn-save-profile">Сохранить</button>
+    <button id="btn-close-profile" class="btn ghost">Закрыть</button>
+    <div id="profile-msg" style="text-align:center;margin-top:8px;font-size:13px;"></div>
+  </div>
+</div>
+
+<div id="user-search-modal" class="modal hidden">
+  <div class="modal-card">
+    <h2>Найти пользователя</h2>
+    <input type="text" id="user-search-input" placeholder="@username" autocomplete="off">
+    <button id="btn-user-search">Найти</button>
+    <div id="user-search-results" style="margin-top:12px;"></div>
+    <button id="btn-close-user-search" class="btn ghost">Закрыть</button>
+  </div>
+</div>
+
+<script type="module" src="/assets/app.js"></script>
+</body></html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Настройки</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/config.js"></script>
+</head>
+<body>
+<div class="topbar">
+<a class="btn ghost" href="/chats.html">←</a><h1>Настройки</h1><span></span></div>
+<div class="terms">
+<h2>@username</h2>
+<p id="st" style="color:#8b98a5;font-size:13px"></p>
+<input class="search" id="uname" placeholder="username" style="width:100%;margin:0 0 10px">
+<button class="btn" id="save">Сохранить</button>
+<div id="err" style="color:#f87171;margin-top:8px"></div>
+<hr style="border-color:#24303c;margin:20px 0">
+<div id="terms-box">
+<label><input type="checkbox" id="chk"> Принимаю условия</label>
+<button class="btn" id="accept">Принять</button>
+</div></div>
+<script type="module">
+const API = (window.__CONFIG__ && window.__CONFIG__.apiBase) || "http://localhost:8000";
+async function api(p, o={}) {
+  const r = await fetch(API+p, {credentials:"include",
+    headers:{"Content-Type":"application/json"}, ...o});
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+let me; try { me = await api("/api/me"); } catch { location.href="/index.html"; }
+const st = document.getElementById("st");
+const un = document.getElementById("uname");
+if (me.username) { un.value = me.username;
+  st.textContent = me.username_changed_at ? "смена раз в 7 дней" : "можно менять";
+} else st.textContent = "обязательно придумайте @username";
+document.getElementById("save").onclick = async () => {
+  document.getElementById("err").textContent = "";
+  try { await api("/api/me/username", {method:"POST",
+    body: JSON.stringify({username: un.value})}); location.reload(); }
+  catch(e){ document.getElementById("err").textContent = e.message; }
+};
+if (me.agreed_terms) document.getElementById("terms-box").style.display = "none";
+document.getElementById("accept").onclick = async () => {
+  if (!document.getElementById("chk").checked) return;
+  await api("/api/me/accept-terms", {method:"POST",
+    body: JSON.stringify({accepted: true})}); location.reload();
+};
+</script></body></html>

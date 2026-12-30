@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>GrapHon</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/config.js"></script>
+</head>
+<body><div class="terms">
+<h2>GrapHon</h2>
+<p>Мессенджер. Вход через Google.</p>
+<a class="btn" id="google-login" href="#">Войти через Google</a>
+<hr style="border-color:#24303c;margin:20px 0">
+<p id="dev-links" style="font-size:12px;color:#8b98a5;display:none">
+Тест: <a id="dev-admin" href="#">dev админ</a> ·
+<a id="dev-user" href="#">dev юзер</a>
+</p>
+</div>
+<script>
+const C = window.__CONFIG__ || {};
+document.getElementById('google-login').href = (C.apiBase || '') + '/auth/google';
+if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+  document.getElementById('dev-links').style.display = 'block';
+  document.getElementById('dev-admin').href = (C.apiBase || '') + '/auth/dev?email=admin@local';
+  document.getElementById('dev-user').href = (C.apiBase || '') + '/auth/dev?email=user@local';
+}
+</script>
+</body></html>
