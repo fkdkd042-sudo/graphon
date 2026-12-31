@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from database import Base, engine, get_db
 from models import User, Chat, ChatMember, Message, Report
 from schemas import UsernameIn, ReportIn, AcceptTermsIn
-from auth import oauth, make_token, get_current_user, upsert_google_user
+from auth import oauth, make_token, get_current_user, upsert_google_user, read_token
 from support_bot import (get_support_chat, post_report, ensure_bot,
                         forward_to_admin_inbox, ensure_admin_in_inbox,
                         get_or_create_admin_inbox)
@@ -21,12 +21,22 @@ UPLOAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")
 os.makedirs(os.path.join(UPLOAD_DIR, "avatars"), exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
-app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY", "dev"))
+IS_PROD = os.getenv("FRONTEND_URL", "").startswith("https://")
+print(f"[BOOT] IS_PROD={IS_PROD} FRONTEND_URL={os.getenv('FRONTEND_URL')}")
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("SECRET_KEY", "dev"),
+    same_site="none" if IS_PROD else "lax",
+    https_only=IS_PROD,
+)
+
 origins = [
     os.getenv("FRONTEND_URL", "http://localhost:5500"),
     "http://localhost:5500",
     "http://127.0.0.1:5500",
 ]
+print(f"[BOOT] CORS origins={origins}")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -38,25 +48,58 @@ app.add_middleware(
 COOLDOWN = timedelta(days=7)
 conns = {}
 
+@app.get("/api/debug/cookies")
+def debug_cookies(request: Request):
+    return {
+        "cookies_present": list(request.cookies.keys()),
+        "has_graphon_token": "graphon_token" in request.cookies,
+        "origin": request.headers.get("origin"),
+        "referer": request.headers.get("referer"),
+        "IS_PROD": IS_PROD,
+    }
+
+@app.get("/api/debug/me")
+def debug_me(request: Request, db: Session = Depends(get_db)):
+    t = request.cookies.get("graphon_token")
+    if not t:
+        return {"error": "no cookie", "cookies": list(request.cookies.keys())}
+    try:
+        uid = read_token(t)
+    except Exception as e:
+        return {"error": "bad token", "detail": str(e), "token_prefix": t[:30]}
+    user = db.query(User).filter(User.id == uid).first()
+    if not user:
+        return {"error": "user not found", "uid": uid}
+    return {"user": {"id": user.id, "email": user.email, "username": user.username}}
+
 @app.get("/auth/google")
 async def auth_google(request: Request):
     uri = os.getenv("BACKEND_URL", "http://localhost:8000") + "/auth/google/callback"
+    print(f"[AUTH] /auth/google redirect_uri={uri}")
     return await oauth.google.authorize_redirect(request, uri)
 
 @app.get("/auth/google/callback")
 async def callback(request: Request, db: Session = Depends(get_db)):
-    token = await oauth.google.authorize_access_token(request)
-    info = token.get("userinfo") or await oauth.google.parse_id_token(request, token)
+    print(f"[AUTH] callback start cookies={list(request.cookies.keys())}")
+    try:
+        token = await oauth.google.authorize_access_token(request)
+        info = token.get("userinfo") or await oauth.google.parse_id_token(request, token)
+    except Exception as e:
+        print(f"[AUTH] ERROR authorize: {e}")
+        raise HTTPException(400, f"OAuth failed: {e}")
     user = upsert_google_user(db, info)
-    resp = RedirectResponse(os.getenv("FRONTEND_URL", "http://localhost:5500") + "/chats.html")
-    is_prod = os.getenv("FRONTEND_URL", "").startswith("https://")
+    frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5500")
+    resp = RedirectResponse(frontend_url + "/chats.html")
+    is_prod = frontend_url.startswith("https://")
     resp.set_cookie(
         "graphon_token", make_token(user.id),
         httponly=True,
         samesite="none" if is_prod else "lax",
         secure=is_prod,
         max_age=60 * 60 * 24 * 30,
+        path="/",
     )
+    print(f"[AUTH] OK user={user.email} is_prod={is_prod} -> {frontend_url}/chats.html")
     return resp
 
 @app.get("/auth/dev")
