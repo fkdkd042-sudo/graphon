@@ -18,7 +18,7 @@
 <button class="btn" id="accept">Принять</button>
 </div></div>
 <script type="module">
-const API = (window.__CONFIG__ && window.__CONFIG__.apiBase) || "http://localhost:8000";
+const API = (window.__CONFIG__ && window.__CONFIG__.apiBase) ?? "http://localhost:8000";
 async function api(p, o={}) {
   const r = await fetch(API+p, {credentials:"include",
     headers:{"Content-Type":"application/json"}, ...o});
