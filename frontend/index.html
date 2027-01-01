@@ -15,11 +15,12 @@
 </div>
 <script>
 const C = window.__CONFIG__ || {};
-document.getElementById('google-login').href = (C.apiBase || '') + '/auth/google';
+const apiBase = C.apiBase ?? "";
+document.getElementById('google-login').href = apiBase + '/auth/google';
 if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
   document.getElementById('dev-links').style.display = 'block';
-  document.getElementById('dev-admin').href = (C.apiBase || '') + '/auth/dev?email=admin@local';
-  document.getElementById('dev-user').href = (C.apiBase || '') + '/auth/dev?email=user@local';
+  document.getElementById('dev-admin').href = apiBase + '/auth/dev?email=admin@local';
+  document.getElementById('dev-user').href = apiBase + '/auth/dev?email=user@local';
 }
 </script>
 </body></html>
