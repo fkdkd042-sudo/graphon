@@ -10,15 +10,15 @@
   <div><h1>GrapHon</h1><div id="me-u" style="color:#8b98a5;font-size:13px">@…</div></div>
 </div>
 <div class="actions">
-<button class="btn ghost" id="btn-search-user" title="Найти пользователя">🔍</button>
-<button class="btn ghost" id="btn-edit-profile">✏️ Профиль</button>
-<a class="btn ghost" href="/settings.html">⚙️</a>
+<button class="btn ghost" id="btn-search-user" title="Найти пользователя" aria-label="Найти пользователя"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+<button class="btn ghost" id="btn-edit-profile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/></svg> Профиль</button>
+<a class="btn ghost" href="/settings.html" aria-label="Настройки"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></a>
 </div></div>
-<input class="search" id="search" placeholder="🔍 Поиск чатов">
+<input class="search" id="search" placeholder="Поиск чатов">
 <ul class="chat-list" id="list"></ul>
 <div id="view" style="display:none">
 <div class="topbar">
-<button class="btn ghost" id="back">←</button><h1 id="title"></h1></div>
+<button class="btn ghost" id="back" aria-label="Назад"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><h1 id="title"></h1></div>
 <div class="messages" id="msgs"></div>
 <div class="input-row">
 <input id="input" placeholder="Сообщение...">
@@ -33,7 +33,7 @@
     <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/gif,image/webp">
     <label>Отображаемое имя</label>
     <input type="text" id="display-name-input" maxlength="64" placeholder="Как вас зовут?">
-    <button id="btn-save-profile">Сохранить</button>
+    <button class="btn" id="btn-save-profile">Сохранить</button>
     <button id="btn-close-profile" class="btn ghost">Закрыть</button>
     <div id="profile-msg" style="text-align:center;margin-top:8px;font-size:13px;"></div>
   </div>
@@ -43,7 +43,7 @@
   <div class="modal-card">
     <h2>Найти пользователя</h2>
     <input type="text" id="user-search-input" placeholder="@username" autocomplete="off">
-    <button id="btn-user-search">Найти</button>
+    <button class="btn" id="btn-user-search">Найти</button>
     <div id="user-search-results" style="margin-top:12px;"></div>
     <button id="btn-close-user-search" class="btn ghost">Закрыть</button>
   </div>
