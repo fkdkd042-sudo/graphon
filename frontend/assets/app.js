@@ -1,7 +1,7 @@
 import { render } from "/assets/avatar.js";
 const C = window.__CONFIG__ || {};
-const API = C.apiBase || "http://localhost:8000";
-const WS_BASE = C.wsBase || API.replace(/^http/, "ws");
+const API = C.apiBase ?? "http://localhost:8000";
+const WS_BASE = C.wsBase ?? "ws://localhost:8000";
 let me, current, ws, adminInboxWs, adminInboxChat;
 const seenIds = new Set();
 
@@ -52,7 +52,8 @@ function renderChatList(chats){
 function filterChats(){
   const q = document.getElementById("search").value.trim().toLowerCase();
   for (const li of document.getElementById("list").children) {
-    const name = li.querySelector(".name").textContent.toLowerCase();
+    const nameEl = li.querySelector(".name");
+    const name = nameEl ? nameEl.textContent.toLowerCase() : "";
     li.style.display = name.includes(q) ? "" : "none";
   }
 }
@@ -85,8 +86,8 @@ async function openChat(c){
   document.getElementById("view").style.display = "block";
   document.getElementById("title").textContent = c.title;
   document.title = "GrapHon — " + c.title;
-  const box = document.getElementById("msgs"); box.innerHTML = ""; seenIds.clear();
   if (ws) { try { ws.close(); } catch {} ws = null; }
+  const box = document.getElementById("msgs"); box.innerHTML = ""; seenIds.clear();
   const msgs = await api(`/api/chats/${c.chat_id}/messages`);
   if (current !== c) return;
   box.innerHTML = ""; seenIds.clear();
