@@ -46,7 +46,17 @@ function renderChatList(chats){
     li.onclick = () => openChat(c);
     list.appendChild(li);
   }
+  filterChats();
 }
+
+function filterChats(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  for (const li of document.getElementById("list").children) {
+    const name = li.querySelector(".name").textContent.toLowerCase();
+    li.style.display = name.includes(q) ? "" : "none";
+  }
+}
+document.getElementById("search").addEventListener("input", filterChats);
 
 function startAdminInboxWs(){
   if (!adminInboxChat) return;
@@ -75,12 +85,14 @@ async function openChat(c){
   document.getElementById("view").style.display = "block";
   document.getElementById("title").textContent = c.title;
   document.title = "GrapHon — " + c.title;
-  const box = document.getElementById("msgs"); box.innerHTML = "";
+  const box = document.getElementById("msgs"); box.innerHTML = ""; seenIds.clear();
+  if (ws) { try { ws.close(); } catch {} ws = null; }
   const msgs = await api(`/api/chats/${c.chat_id}/messages`);
+  if (current !== c) return;
+  box.innerHTML = ""; seenIds.clear();
   msgs.forEach(m => addMsg(m, box));
   box.scrollTop = box.scrollHeight;
   if (adminInboxChat && c.chat_id === adminInboxChat.chat_id) { ws = null; return; }
-  if (ws) try { ws.close(); } catch {}
   ws = new WebSocket(`${WS_BASE}/ws/${c.chat_id}`);
   ws.onmessage = e => {
     try { const m = JSON.parse(e.data); addMsg(m, box); }
@@ -206,7 +218,7 @@ document.getElementById("btn-save-profile").onclick = async () => {
       if (!r.ok) throw new Error(await r.text());
       me.avatar_url = (await r.json()).avatar_url;
     }
-    msg.textContent = "Сохранено ✓";
+    msg.textContent = "Сохранено";
     msg.style.color = "#4ade80";
     updateAvatarPreview();
     renderMeAvatar();
@@ -231,13 +243,17 @@ document.getElementById("btn-close-user-search").onclick = () => {
   document.getElementById("user-search-modal").classList.add("hidden");
 };
 
+let searchSeq = 0;
 async function doUserSearch() {
+  const seq = ++searchSeq;
   const q = document.getElementById("user-search-input").value.trim();
   const box = document.getElementById("user-search-results");
   box.innerHTML = "";
   if (!q) return;
   try {
     const users = await api(`/api/users/search?q=${encodeURIComponent(q)}`);
+    if (seq !== searchSeq) return;
+    box.innerHTML = "";
     if (!users.length) {
       box.innerHTML = `<div style="color:#8b98a5;text-align:center;padding:12px">Никого не нашли</div>`;
       return;
@@ -266,6 +282,7 @@ async function doUserSearch() {
       box.appendChild(row);
     }
   } catch (e) {
+    if (seq !== searchSeq) return;
     box.innerHTML = `<div style="color:#f87171">Ошибка: ${esc(e.message)}</div>`;
   }
 }

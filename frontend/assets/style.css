@@ -34,3 +34,4 @@ body{margin:0;font-family:system-ui;background:#17212b;color:#e6edf3}
 .msg-row.other{justify-content:flex-start}
 .msg-row.me .msg{background:#2b5278}
 .msg-row.other .msg{background:#24303c}
+.icon{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

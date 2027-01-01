@@ -104,6 +104,8 @@ async def callback(request: Request, db: Session = Depends(get_db)):
 
 @app.get("/auth/dev")
 def auth_dev(email: str = "test@local", db: Session = Depends(get_db)):
+    if IS_PROD:
+        raise HTTPException(404)
     u = db.query(User).filter(User.email == email).first()
     if not u:
         u = User(id=str(uuid.uuid4()), email=email, display_name=email.split("@")[0],

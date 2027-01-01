@@ -53,8 +53,8 @@ def upsert_google_user(db: Session, d: dict) -> User:
         db.add(u)
     else:
         u.google_id = d.get("sub")
-        u.display_name = d.get("name") or u.display_name
-        u.avatar_url = d.get("picture") or u.avatar_url
+        u.display_name = u.display_name or d.get("name")
+        u.avatar_url = u.avatar_url or d.get("picture")
     db.commit()
     db.refresh(u)
     return u
